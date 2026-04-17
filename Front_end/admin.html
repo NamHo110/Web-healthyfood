@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin - Quản lý món</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: #f8f9fa;
+      }
+      .container {
+        max-width: 1000px;
+      }
+    </style>
+  </head>
+
+  <body>
+        <!-- NAV -->
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold text-success" href="#">LMAOHEALTHY</a>
+        <div class="navbar-nav ms-auto">
+          <a class="nav-link active" href="#">Trang chủ</a>
+          <a class="nav-link" href="menu.html">Thực đơn</a>
+          <a class="nav-link" href="cart.html">Giỏ hàng</a>
+          <a class="nav-link" href="admin.html">Quản lý</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container my-5">
+      <h2 class="text-center mb-4">QUẢN LÝ MÓN ĂN</h2>
+
+      <!-- FORM -->
+      <div class="card p-4 mb-4">
+        <h5>Thêm / Sửa món</h5>
+
+        <input type="hidden" id="foodId" />
+
+        <input class="form-control mb-2" id="name" placeholder="Tên món" />
+        <input class="form-control mb-2" id="price" placeholder="Giá" />
+        <input class="form-control mb-2" id="calories" placeholder="Calories" />
+        <input class="form-control mb-2" id="category" placeholder="Category" />
+        <input class="form-control mb-2" id="image" placeholder="Link ảnh" />
+
+        <button onclick="saveFood()" class="btn btn-success w-100">Lưu</button>
+      </div>
+
+      <!-- TABLE -->
+      <table class="table table-bordered bg-white">
+        <thead>
+          <tr>
+            <th>Tên</th>
+            <th>Giá</th>
+            <th>Category</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="foodTable"></tbody>
+      </table>
+    </div>
+
+    <script>
+      const API = "http://localhost:3000/api/foods";
+
+      // LOAD DATA
+      async function loadFoods() {
+        const res = await fetch(API);
+        const data = await res.json();
+
+        const table = document.getElementById("foodTable");
+        table.innerHTML = "";
+
+        data.forEach((f) => {
+          table.innerHTML += `
+      <tr>
+        <td>${f.name}</td>
+        <td>${f.price}</td>
+        <td>${f.category}</td>
+        <td>
+          <button onclick="editFood('${f._id}')" class="btn btn-warning btn-sm">Sửa</button>
+          <button onclick="deleteFood('${f._id}')" class="btn btn-danger btn-sm">Xóa</button>
+        </td>
+      </tr>
+    `;
+        });
+      }
+
+      // SAVE (ADD + UPDATE)
+      async function saveFood() {
+        const id = document.getElementById("foodId").value;
+
+        const food = {
+          name: document.getElementById("name").value,
+          price: Number(document.getElementById("price").value),
+          calories: Number(document.getElementById("calories").value),
+          category: document.getElementById("category").value,
+          image: document.getElementById("image").value,
+        };
+
+        if (id) {
+          await fetch(API + "/" + id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(food),
+          });
+        } else {
+          await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(food),
+          });
+        }
+
+        clearForm();
+        loadFoods();
+      }
+
+      // EDIT
+      async function editFood(id) {
+        const res = await fetch(API);
+        const data = await res.json();
+
+        const f = data.find((x) => x._id === id);
+
+        document.getElementById("foodId").value = f._id;
+        document.getElementById("name").value = f.name;
+        document.getElementById("price").value = f.price;
+        document.getElementById("calories").value = f.calories;
+        document.getElementById("category").value = f.category;
+        document.getElementById("image").value = f.image;
+      }
+
+      // DELETE
+      async function deleteFood(id) {
+        if (confirm("Xóa món này?")) {
+          await fetch(API + "/" + id, {
+            method: "DELETE",
+          });
+          loadFoods();
+        }
+      }
+
+      // CLEAR FORM
+      function clearForm() {
+        document.getElementById("foodId").value = "";
+        document.getElementById("name").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("calories").value = "";
+        document.getElementById("category").value = "";
+        document.getElementById("image").value = "";
+      }
+
+      // INIT
+      loadFoods();
+    </script>
+  </body>
+</html>
